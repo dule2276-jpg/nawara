@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>قاموس الشغل</title>
+<meta name="claude:search" content="قاموس شخصي لمصطلحات العمل بالإنجليزي مع المعنى بالعربي وطريقة النطق وجملة مثال من محادثات الموقع. أقسام: إدارة المشاريع، الاجتماعات، الهندسة المدنية، محطات معالجة المياه، الكهرباء، النجارة، الحدادة، الدهانات، المشتريات والمخازن. فيه بحث بالعربي والإنجليزي وزر لسماع النطق البريطاني.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#15181D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="قاموس الشغل">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F5F1,#121417);--card:light-dark(#FFFFFF,#1C1F24);--ink:light-dark(#15181D,#F1EEE8);--mute:light-dark(#6B6F76,#A2A6AD);--line:light-dark(#E6E1D8,#2E3238);--acc:light-dark(#E2601A,#FF8A4C);--accsoft:light-dark(#FCE7DA,#3A2418);--head:light-dark(#15181D,#0B0C0E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--head);color:#F1EEE8;padding:calc(22px + env(safe-area-inset-top)) 16px 18px}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:32px;line-height:1.05;margin:0}
+header p{margin:6px 0 14px;color:#B9B4AA;font-size:15px}
+#q{width:100%;font:inherit;font-size:17px;padding:12px 16px;min-height:48px;border-radius:14px;border:0;background:#F1EEE8;color:#15181D}
+#q:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;max-width:760px;margin:0 auto}
+.chips button{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{padding:8px 16px 40px}
+.meta{color:var(--mute);font-size:14px;margin:8px 0 12px}
+.t{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.top{display:flex;align-items:flex-start;gap:10px}
+.top>div{flex:1}
+.en{font-family:"IBM Plex Sans",sans-serif;font-weight:700;font-size:20px;direction:ltr;text-align:right;line-height:1.25}
+.say{color:var(--mute);font-size:14px}
+.ar{font-weight:700;font-size:17px;margin-top:6px}
+.ex{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}
+.ex .e{direction:ltr;text-align:left;font-family:"IBM Plex Sans",sans-serif;font-weight:500}
+.ex .a{color:var(--mute);margin-top:2px}
+.cat{font-size:12px;font-weight:600;color:var(--acc);background:var(--accsoft);border-radius:999px;padding:2px 10px;display:inline-block;margin-top:8px}
+.new{font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
+.sp{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sp:focus-visible,.chips button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>قاموس الشغل</h1>
+  <p>مصطلحات الموقع والاجتماعات والمشتريات، مع النطق وجملة مثال.</p>
+  <input id="q" type="search" placeholder="ابحث بالعربي أو الإنجليزي…" aria-label="بحث" autocomplete="off">
+</div></header>
+<nav class="chips" id="chips" aria-label="الأقسام"></nav>
+<main class="wrap"><div class="meta" id="meta"></div><div id="list"></div></main>
+<script>
+{
+// [القسم، المصطلح، النطق، المعنى، مثال، ترجمة المثال، تاريخ الإضافة(اختياري)]
+const D0="2026-12-14";
+const CATS=["إدارة المشاريع","الاجتماعات","الهندسة المدنية","محطات المياه","الكهرباء","النجارة","الحدادة","الدهانات","المشتريات والمخازن"];
+const T=[
+["إدارة المشاريع","Milestone","مايلستون","مرحلة رئيسية / محطة مهمة في جدول المشروع","We reached the first milestone: the foundation is done.","وصلنا أول مرحلة رئيسية: خلصت القواعد."],
+["إدارة المشاريع","Up to standard","أب تو ستاندرد","مطابق للمواصفات / بالمستوى المطلوب","This work is not up to standard, please redo it.","هذا الشغل مو بالمستوى المطلوب، أعده لو سمحت."],
+["إدارة المشاريع","Scope of work (SOW)","سكوب أوف وورك","نطاق العمل: كل الأعمال المطلوبة في العقد","Painting is not in our scope of work.","الدهان مو ضمن نطاق عملنا."],
+["إدارة المشاريع","Schedule","سكيجول","الجدول الزمني للمشروع","Please send me the updated schedule.","أرسل لي الجدول الزمني المحدّث."],
+["إدارة المشاريع","Baseline","بيس لاين","الجدول أو الميزانية الأساسية المعتمدة اللي نقارن عليها","We are two weeks behind the baseline.","متأخرين أسبوعين عن الجدول المعتمد."],
+["إدارة المشاريع","Critical path","كريتيكال باث","المسار الحرج: الأعمال اللي أي تأخير فيها يأخر المشروع كله","The steel delivery is on the critical path.","توريد الحديد على المسار الحرج."],
+["إدارة المشاريع","Deadline","ديدلاين","آخر موعد للتسليم","The deadline for the report is Thursday.","آخر موعد للتقرير يوم الخميس."],
+["إدارة المشاريع","Deliverable","ديليفرابل","شي مطلوب تسليمه (تقرير، رسم، عمل منجز)","The drawings are the main deliverable this week.","المخططات هي أهم شي مطلوب نسلّمه هالأسبوع."],
+["إدارة المشاريع","Progress report","بروقرس ريبورت","تقرير الإنجاز / نسبة التقدم","Submit the weekly progress report every Sunday.","سلّم تقرير الإنجاز الأسبوعي كل أحد."],
+["إدارة المشاريع","Look-ahead schedule","لوك أهيد سكيجول","جدول الأعمال القادمة لأسبوعين أو ثلاثة","What's in the three-week look-ahead?","وش الأعمال اللي في جدول الثلاث أسابيع الجاية؟"],
+["إدارة المشاريع","Delay","ديلاي","تأخير","The rain caused a two-day delay.","المطر سبب تأخير يومين."],
+["إدارة المشاريع","Extension of time (EOT)","إكستنشن أوف تايم","تمديد مدة المشروع","We will request an extension of time.","بنطلب تمديد لمدة المشروع."],
+["إدارة المشاريع","Variation order (VO)","فارييشن أوردر","أمر تغيير: تعديل أو إضافة على العقد","This extra wall needs a variation order.","هالجدار الإضافي يحتاج أمر تغيير."],
+["إدارة المشاريع","Method statement","ميثد ستيتمنت","طريقة التنفيذ: خطوات تنفيذ العمل بالتفصيل","Submit the method statement before starting excavation.","سلّم طريقة التنفيذ قبل ما تبدأ الحفر."],
+["إدارة المشاريع","Shop drawings","شوب درونقز","المخططات التنفيذية التفصيلية من المقاول","The shop drawings are approved as noted.","المخططات التنفيذية معتمدة مع ملاحظات."],
+["إدارة المشاريع","As-built drawings","آز بلت درونقز","مخططات الوضع المنفذ فعلياً بعد التنفيذ","We need as-built drawings before handover.","نحتاج مخططات المنفذ فعلياً قبل التسليم."],
+["إدارة المشاريع","Material submittal","ماتيريال سبمتل","تقديم المادة للاعتماد (كتالوج وعينة)","Send the material submittal for the tiles.","أرسل طلب اعتماد مادة البلاط."],
+["إدارة المشاريع","Inspection request (IR)","إنسبكشن ريكوست","طلب فحص / استلام من الاستشاري","Raise an inspection request for the rebar.","ارفع طلب فحص لحديد التسليح."],
+["إدارة المشاريع","RFI (Request for information)","آر إف آي","طلب استفسار / توضيح من الاستشاري","Send an RFI about the missing dimension.","أرسل طلب استفسار عن المقاس الناقص."],
+["إدارة المشاريع","NCR (Non-conformance report)","إن سي آر","تقرير عدم مطابقة","The consultant issued an NCR for the concrete.","الاستشاري أصدر تقرير عدم مطابقة للخرسانة."],
+["إدارة المشاريع","Approved as noted","أبروفد آز نوتد","معتمد مع ملاحظات (نفّذ مع التعديلات)","The drawing came back approved as noted.","المخطط رجع معتمد مع ملاحظات."],
+["إدارة المشاريع","Site instruction","سايت إنستركشن","تعليمات موقع مكتوبة من الاستشاري","We received a site instruction to move the door.","وصلتنا تعليمات موقع بنقل الباب."],
+["إدارة المشاريع","Mobilization","موبلايزيشن","التجهيز وبدء العمل في الموقع (معدات وعمال ومكاتب)","Mobilization will start next week.","التجهيز للموقع يبدأ الأسبوع الجاي."],
+["إدارة المشاريع","Handover","هاند أوفر","تسليم المشروع للمالك","The handover is planned for March.","التسليم مخطط له في مارس."],
+["إدارة المشاريع","Snag list / Punch list","سناق لست / بنش لست","قائمة الملاحظات والعيوب الباقية قبل الاستلام","Close all items on the snag list first.","سكّر كل ملاحظات القائمة أول."],
+["إدارة المشاريع","Subcontractor","سب كونتراكتر","مقاول الباطن","The electrical work is with a subcontractor.","شغل الكهرباء عند مقاول باطن."],
+["إدارة المشاريع","Consultant","كونسلتنت","الاستشاري / جهة الإشراف","The consultant will visit the site tomorrow.","الاستشاري بيزور الموقع بكرة."],
+["إدارة المشاريع","Manpower","مان باور","العمالة / عدد العمال","We need more manpower on site.","نحتاج عمالة أكثر في الموقع."],
+
+["الاجتماعات","Agenda","أجندا","جدول أعمال الاجتماع","Let's go through the agenda.","خلونا نمشي على جدول الأعمال."],
+["الاجتماعات","Minutes of meeting (MOM)","مِنِتس أوف ميتنق","محضر الاجتماع","I will share the minutes of meeting today.","بأرسل محضر الاجتماع اليوم."],
+["الاجتماعات","Action items","أكشن آيتمز","المهام المطلوبة بعد الاجتماع مع المسؤول عنها","Who is responsible for this action item?","مين المسؤول عن هالمهمة؟"],
+["الاجتماعات","Kick-off meeting","كك أوف ميتنق","اجتماع بداية المشروع","The kick-off meeting is on Sunday.","اجتماع بداية المشروع يوم الأحد."],
+["الاجتماعات","Follow up","فولو أب","متابعة","I will follow up with the supplier.","بتابع مع المورد."],
+["الاجتماعات","On track","أون تراك","ماشي حسب الخطة","The project is on track.","المشروع ماشي حسب الخطة."],
+["الاجتماعات","Behind schedule","بيهايند سكيجول","متأخر عن الجدول","The finishing works are behind schedule.","أعمال التشطيب متأخرة عن الجدول."],
+["الاجتماعات","Ahead of schedule","أهيد أوف سكيجول","متقدم على الجدول","We are one week ahead of schedule.","متقدمين أسبوع على الجدول."],
+["الاجتماعات","Bottleneck","بوتل نك","نقطة الاختناق اللي معطّلة الشغل","Approvals are the main bottleneck.","الاعتمادات هي أكبر شي معطّل الشغل."],
+["الاجتماعات","Escalate","إسكليت","رفع الموضوع للإدارة الأعلى","If there is no reply, escalate it to the manager.","إذا ما ردوا، ارفع الموضوع للمدير."],
+["الاجتماعات","Sign off","ساين أوف","توقيع واعتماد نهائي","The client will sign off the design tomorrow.","العميل بيعتمد التصميم بكرة."],
+["الاجتماعات","I'll get back to you","آيل قت باك تو يو","برد عليك بعدين (بعد ما أتأكد)","Let me check and I'll get back to you.","خلني أتأكد وأرد عليك."],
+["الاجتماعات","As soon as possible (ASAP)","إيه إس إيه بي","بأسرع وقت ممكن","Please send the quotation ASAP.","أرسل عرض السعر بأسرع وقت."],
+["الاجتماعات","Postpone","بوستبون","تأجيل","We need to postpone the meeting to Monday.","لازم نأجل الاجتماع للاثنين."],
+["الاجتماعات","Stakeholder","ستيك هولدر","طرف معني بالمشروع (مالك، استشاري، جهة حكومية)","All stakeholders must attend.","كل الأطراف المعنية لازم يحضرون."],
+["الاجتماعات","Priority","برايوريتي","أولوية","Safety is our first priority.","السلامة أول أولوياتنا."],
+["الاجتماعات","Could you clarify?","كُد يو كلاريفاي","ممكن توضح؟","Could you clarify the last point?","ممكن توضح آخر نقطة؟"],
+["الاجتماعات","Any other business (AOB)","إيه أو بي","أي مواضيع أخرى (آخر بند في الاجتماع)","Is there any other business?","فيه مواضيع ثانية؟"],
+
+["الهندسة المدنية","Foundation / Footing","فاونديشن / فوتنق","الأساسات / القواعد","The footing will be poured tomorrow.","القاعدة بتنصب بكرة."],
+["الهندسة المدنية","Excavation","إكسكافيشن","الحفر","Excavation depth is two meters.","عمق الحفر مترين."],
+["الهندسة المدنية","Backfilling","باك فلنق","الردم","Start backfilling after the waterproofing.","ابدأ الردم بعد العزل."],
+["الهندسة المدنية","Compaction","كومباكشن","الدمك","Do a compaction test for each layer.","سوّ اختبار دمك لكل طبقة."],
+["الهندسة المدنية","Reinforcement (Rebar)","ريبار","حديد التسليح","Check the rebar spacing before pouring.","تأكد من مسافات حديد التسليح قبل الصب."],
+["الهندسة المدنية","Formwork / Shuttering","فورم وورك / شترنق","الشدّة الخشبية أو المعدنية","Remove the formwork after seven days.","فك الشدّة بعد سبعة أيام."],
+["الهندسة المدنية","Concrete pouring","كونكريت بورنق","صب الخرسانة","Concrete pouring starts at 6 AM.","صب الخرسانة يبدأ الساعة 6 الصبح."],
+["الهندسة المدنية","Curing","كيورنق","المعالجة (رش الخرسانة بالماء)","Curing must continue for seven days.","المعالجة لازم تستمر سبعة أيام."],
+["الهندسة المدنية","Slab / Column / Beam","سلاب / كولَم / بيم","سقف (بلاطة) / عمود / كمرة (جسر)","The beam is cracked near the column.","الجسر فيه شرخ جنب العمود."],
+["الهندسة المدنية","Blinding concrete","بلايندنق كونكريت","خرسانة النظافة","Pour the blinding concrete before the footing.","اصب خرسانة النظافة قبل القاعدة."],
+["الهندسة المدنية","Waterproofing","ووتر بروفنق","العزل المائي","Waterproofing is required for the roof.","السطح يحتاج عزل مائي."],
+["الهندسة المدنية","Survey / Levelling","سيرفي / ليفلنق","الرفع المساحي / الميزانية (المناسيب)","The surveyor will check the levels.","المساح بيتأكد من المناسيب."],
+["الهندسة المدنية","Slope","سلوب","ميول","The slope must be toward the drain.","الميول لازم تكون باتجاه الصرف."],
+["الهندسة المدنية","Precast","بري كاست","خرسانة مسبقة الصب","The boundary wall is precast.","السور خرسانة مسبقة الصب."],
+["الهندسة المدنية","Retaining wall","ريتينينق وول","جدار استنادي","We need a retaining wall on this side.","نحتاج جدار استنادي في هالجهة."],
+["الهندسة المدنية","Manhole","مان هول","غرفة تفتيش","The manhole cover is broken.","غطا غرفة التفتيش مكسور."],
+["الهندسة المدنية","Asphalt / Base course","أسفلت / بيس كورس","الأسفلت / طبقة الأساس","Lay the base course before the asphalt.","فرش طبقة الأساس قبل الأسفلت."],
+["الهندسة المدنية","Cube test / Slump test","كيوب تست / سلمب تست","اختبار مكعبات الخرسانة / اختبار الهبوط","Take cube samples from every truck.","خذ عينات مكعبات من كل شاحنة."],
+["الهندسة المدنية","Block work / Plastering","بلوك وورك / بلاسترنق","أعمال البلوك (البناء) / اللياسة","Plastering starts after block work.","اللياسة تبدأ بعد البلوك."],
+["الهندسة المدنية","Tolerance","تولرنس","الحد المسموح للخطأ في المقاسات","The level is within tolerance.","المنسوب ضمن الحد المسموح."],
+
+["محطات المياه","Water treatment plant (WTP)","ووتر تريتمنت بلانت","محطة معالجة المياه (للشرب)","The water treatment plant supplies the whole city.","محطة معالجة المياه تغذي المدينة كلها."],
+["محطات المياه","Sewage treatment plant (STP)","سيوج تريتمنت بلانت","محطة معالجة مياه الصرف الصحي","The STP is running at full capacity.","محطة الصرف شغالة بكامل طاقتها."],
+["محطات المياه","Intake","إنتيك","مأخذ المياه","Clean the intake screens weekly.","نظّف مصافي المأخذ كل أسبوع."],
+["محطات المياه","Pump station","بمب ستيشن","محطة ضخ","One pump at the pump station is down.","مضخة وحدة في محطة الضخ عطلانة."],
+["محطات المياه","Clarifier / Sedimentation tank","كلاريفاير / سيديمنتيشن تانك","حوض الترسيب","Sludge collects at the bottom of the clarifier.","الحمأة تتجمع تحت حوض الترسيب."],
+["محطات المياه","Aeration tank","إيريشن تانك","حوض التهوية","The blowers supply air to the aeration tank.","النوافخ تضخ هوا لحوض التهوية."],
+["محطات المياه","Filtration","فلتريشن","الترشيح","The water goes to filtration after settling.","الموية تروح للترشيح بعد الترسيب."],
+["محطات المياه","Chlorination","كلورينيشن","الكلورة (التعقيم بالكلور)","Check the chlorine dose every shift.","افحص جرعة الكلور كل وردية."],
+["محطات المياه","Reverse osmosis (RO)","ريفيرس أوزموسس","التناضح العكسي (تحلية)","The RO membranes need replacement.","أغشية التحلية تحتاج تبديل."],
+["محطات المياه","Reservoir / Storage tank","ريزرفوار / ستوريج تانك","خزان","The reservoir level is low.","منسوب الخزان منخفض."],
+["محطات المياه","Effluent / Influent","إفلوينت / إنفلوينت","المياه الخارجة بعد المعالجة / المياه الداخلة","Test the effluent quality daily.","افحص جودة المياه الخارجة يومياً."],
+["محطات المياه","Sludge","سلدج","الحمأة (الرواسب)","The sludge is sent to the drying beds.","الحمأة تنرسل لأحواض التجفيف."],
+["محطات المياه","Valve (gate / check / butterfly)","فالف (قيت / تشك / بترفلاي)","محبس (بوابي / عدم رجوع / فراشة)","Close the gate valve before maintenance.","سكّر المحبس البوابي قبل الصيانة."],
+["محطات المياه","Flow meter","فلو ميتر","عداد التدفق","The flow meter reading is 500 cubic meters per hour.","قراءة عداد التدفق 500 متر مكعب بالساعة."],
+["محطات المياه","Turbidity / pH","تيربيديتي / بي إتش","العكارة / درجة الحموضة","Turbidity is higher than the limit.","العكارة أعلى من الحد."],
+["محطات المياه","Pipeline / Leak","بايب لاين / ليك","خط أنابيب / تسريب","There is a leak in the main pipeline.","فيه تسريب في الخط الرئيسي."],
+
+["الكهرباء","Circuit breaker","سيركت بريكر","قاطع كهربائي (بريكر)","The breaker tripped because of overload.","البريكر فصل بسبب زيادة الحمل."],
+["الكهرباء","MCB / MCCB","إم سي بي / إم سي سي بي","قاطع صغير للدوائر / قاطع أكبر بعلبة مقولبة","Replace the 20A MCB in the lighting circuit.","بدّل قاطع 20 أمبير في دائرة الإنارة."],
+["الكهرباء","RCD / ELCB","آر سي دي / إي إل سي بي","قاطع التسريب الأرضي (حماية من الصعق)","Install an RCD for the bathroom sockets.","ركّب قاطع تسريب لأفياش الحمام."],
+["الكهرباء","Tripped","تربد","فصل (القاطع طاح)","The main breaker tripped twice today.","القاطع الرئيسي فصل مرتين اليوم."],
+["الكهرباء","Distribution board (DB)","ديستربيوشن بورد","لوحة توزيع فرعية","Label every circuit in the DB.","اكتب اسم كل دائرة في لوحة التوزيع."],
+["الكهرباء","Main distribution board (MDB)","إم دي بي","لوحة التوزيع الرئيسية","The MDB feeds all floors.","اللوحة الرئيسية تغذي كل الأدوار."],
+["الكهرباء","Panel","بانل","لوحة كهربائية","Do not open the panel without a permit.","لا تفتح اللوحة بدون تصريح."],
+["الكهرباء","Cable / Wire","كيبل / واير","كيبل / سلك","Use a 4 mm cable for the AC.","استخدم كيبل 4 ملم للمكيف."],
+["الكهرباء","Cable tray / Conduit","كيبل تري / كوندويت","حامل كيبلات / مواسير (ليّات) الكهرباء","Fix the conduits before plastering.","ثبّت المواسير قبل اللياسة."],
+["الكهرباء","Earthing / Grounding","إيرثنق / قراوندنق","التأريض","Test the earthing resistance.","افحص مقاومة التأريض."],
+["الكهرباء","Socket outlet / Switch","سوكيت أوتلت / سويتش","فيش (بريزة) / مفتاح","Add two sockets in the kitchen.","أضف فيشين في المطبخ."],
+["الكهرباء","Junction box","جنكشن بوكس","علبة توصيل (علبة تفريعة)","Close the junction box cover.","سكّر غطا علبة التوصيل."],
+["الكهرباء","Adapter","أدابتر","محوّل (قطعة توصيل بين نوعين مختلفين)","I need an adapter for this plug.","أحتاج محوّل لهالفيش."],
+["الكهرباء","Short circuit / Overload","شورت سيركت / أوفر لود","التماس كهربائي / زيادة حمل","A short circuit damaged the cable.","التماس كهربائي خرّب الكيبل."],
+["الكهرباء","Load","لود","الحمل الكهربائي","Calculate the total load of the building.","احسب الحمل الكلي للمبنى."],
+["الكهرباء","Single phase / Three phase","سنقل فيز / ثري فيز","فاز واحد / ثلاث فازات","The pump needs a three-phase supply.","المضخة تحتاج تغذية ثلاث فاز."],
+["الكهرباء","Voltage / Current / Ampere","فولتيج / كرنت / أمبير","الجهد / التيار / الأمبير","The voltage is 220 volts.","الجهد 220 فولت."],
+["الكهرباء","Transformer","ترانسفورمر","محوّل كهربائي (ترانس)","The transformer is 1000 kVA.","المحوّل قدرته 1000 كيلو فولت أمبير."],
+["الكهرباء","Generator / ATS","جنريتر / إيه تي إس","مولد / مفتاح التحويل التلقائي بين الكهرباء والمولد","The ATS switched to the generator.","مفتاح التحويل نقل على المولد."],
+["الكهرباء","Feeder pillar","فيدر بيلر","لوحة تغذية خارجية (للإنارة الخارجية)","The street lights are fed from the feeder pillar.","إنارة الشارع تتغذى من اللوحة الخارجية."],
+["الكهرباء","Street lighting / Light pole","ستريت لايتنق / لايت بول","إنارة الشوارع / عمود إنارة","Two light poles are not working.","عمودين إنارة ما يشتغلون."],
+["الكهرباء","Internal / External works","إنترنال / إكسترنال ووركس","الأعمال الداخلية / الخارجية","External electrical works start next month.","أعمال الكهرباء الخارجية تبدأ الشهر الجاي."],
+["الكهرباء","Lockout / Tagout (LOTO)","لوك أوت تاق أوت","قفل وتعليق بطاقة على المصدر قبل الصيانة (سلامة)","Apply LOTO before working on the panel.","اقفل وعلّق البطاقة قبل الشغل على اللوحة."],
+
+["النجارة","Carpentry / Joinery","كاربنتري / جوينري","النجارة / أعمال النجارة الدقيقة (أبواب وخزائن)","The joinery works start after painting.","أعمال النجارة تبدأ بعد الدهان."],
+["النجارة","Plywood / MDF","بلاي وود / إم دي إف","خشب أبلكاش / خشب إم دي إف","Use 18 mm MDF for the cabinets.","استخدم إم دي إف 18 ملم للخزائن."],
+["النجارة","Door frame / Door leaf","دور فريم / دور ليف","حلق الباب / ضلفة الباب","Install the door frames before plastering.","ركّب حلوق الأبواب قبل اللياسة."],
+["النجارة","Hinge / Handle / Lock","هنج / هاندل / لوك","مفصلة / مقبض / قفل","The hinge is loose.","المفصلة مرتخية."],
+["النجارة","Ironmongery","آيرن مونقري","إكسسوارات الأبواب (مفصلات وأقفال ومقابض)","Submit the ironmongery schedule.","قدّم جدول إكسسوارات الأبواب."],
+["النجارة","Skirting","سكيرتنق","وزرة (نعلة) أسفل الجدار","Fix the wooden skirting in the bedrooms.","ركّب الوزرة الخشب في الغرف."],
+["النجارة","Veneer / Laminate","فينير / لامينيت","قشرة خشب / فورمايكا","The doors are finished with oak veneer.","الأبواب مشطّبة بقشرة بلوط."],
+["النجارة","False ceiling","فولس سيلنق","سقف مستعار (جبس بورد)","Leave access panels in the false ceiling.","خل فتحات صيانة في السقف المستعار."],
+
+["الحدادة","Steel structure","ستيل ستركتشر","هيكل حديدي (منشأ معدني)","The steel structure arrives next week.","الهيكل الحديدي يوصل الأسبوع الجاي."],
+["الحدادة","Fabrication","فابريكيشن","التصنيع (في الورشة)","Fabrication of the gates is 50% complete.","تصنيع البوابات خلص منه 50٪."],
+["الحدادة","Welding","ويلدنق","اللحام","The welding must be checked by the inspector.","اللحام لازم يفحصه المفتش."],
+["الحدادة","Angle / Channel / I-beam","أنقل / تشانل / آي بيم","زاوية / مجرى (حرف U) / كمرة حرف I","Use a steel angle for the support.","استخدم زاوية حديد للتثبيت."],
+["الحدادة","Bolt / Nut / Washer","بولت / نت / واشر","مسمار برغي / صامولة / وردة","Tighten all bolts and nuts.","اربط كل البراغي والصواميل."],
+["الحدادة","Anchor bolt","أنكر بولت","مسمار تثبيت في الخرسانة (رباط)","Fix the anchor bolts before pouring.","ثبّت المسامير قبل الصب."],
+["الحدادة","Galvanized","قالفنايزد","مجلفن (مطلي ضد الصدأ)","All outdoor steel must be galvanized.","كل الحديد الخارجي لازم يكون مجلفن."],
+["الحدادة","Handrail / Grating","هاند ريل / قريتنق","درابزين / شبك حديد أرضي","Install the handrail on the stairs.","ركّب الدرابزين على الدرج."],
+
+["الدهانات","Primer","برايمر","طبقة الأساس (برايمر)","Apply one coat of primer first.","حط طبقة برايمر أول."],
+["الدهانات","Putty / Filler","بتي / فلر","معجون","Apply two layers of putty.","حط طبقتين معجون."],
+["الدهانات","Sanding","ساندنق","الصنفرة","Do the sanding before the final coat.","صنفر قبل الطبقة الأخيرة."],
+["الدهانات","First coat / Final coat","فيرست كوت / فاينل كوت","الوجه الأول / الوجه الأخير","The final coat will be applied after handover inspection.","الوجه الأخير بعد فحص الاستلام."],
+["الدهانات","Emulsion paint","إملشن بينت","دهان مائي (بلاستيك)","Use emulsion paint for the walls.","استخدم دهان مائي للجدران."],
+["الدهانات","Enamel / Oil paint","إناميل / أويل بينت","دهان زيتي (لامع)","The doors need enamel paint.","الأبواب تحتاج دهان زيتي."],
+["الدهانات","Epoxy","إيبوكسي","إيبوكسي (دهان أرضيات مقاوم)","The workshop floor will be epoxy.","أرضية الورشة بتكون إيبوكسي."],
+["الدهانات","Touch-up","تاتش أب","ترميم بسيط للدهان","Do the touch-up after installing the fixtures.","سوّ الترميمات بعد تركيب الإكسسوارات."],
+["الدهانات","Color code (RAL)","كلر كود (رال)","رقم اللون المعتمد","The color code is RAL 9010.","رقم اللون رال 9010."],
+["الدهانات","Thinner","ثنر","تنر (مخفف)","Mix the paint with 10% thinner.","اخلط الدهان مع 10٪ تنر."],
+
+["المشتريات والمخازن","PR (Purchase Requisition)","بي آر","طلب شراء (داخلي، يرفعه الموقع للمشتريات)","Raise a PR for the cement today.","ارفع طلب شراء للإسمنت اليوم."],
+["المشتريات والمخازن","MR (Material Requisition / Request)","إم آر","طلب مواد (من المخزن أو للمشتريات)","Send the MR to the store for 50 bags.","أرسل طلب المواد للمخزن 50 كيس."],
+["المشتريات والمخازن","PO (Purchase Order)","بي أو","أمر شراء (يرسل للمورد بعد الاعتماد)","The PO was issued to the supplier.","أمر الشراء انرسل للمورد."],
+["المشتريات والمخازن","RFQ (Request for quotation)","آر إف كيو","طلب عرض سعر","Send the RFQ to three suppliers.","أرسل طلب عرض سعر لثلاث موردين."],
+["المشتريات والمخازن","Quotation","كوتيشن","عرض سعر","The quotation is valid for 30 days.","عرض السعر صالح 30 يوم."],
+["المشتريات والمخازن","Supplier / Vendor","سبلاير / فيندر","مورد","Is this vendor on the approved list?","هالمورد من الموردين المعتمدين؟"],
+["المشتريات والمخازن","Approved vendor list (AVL)","إيه في إل","قائمة الموردين المعتمدين","Buy only from the approved vendor list.","اشتر بس من قائمة الموردين المعتمدين."],
+["المشتريات والمخازن","Lead time","ليد تايم","مدة التوريد (من الطلب لين الوصول)","The lead time for the pumps is eight weeks.","مدة توريد المضخات ثمان أسابيع."],
+["المشتريات والمخازن","Delivery note (DN)","ديليفري نوت","سند التسليم (يجي مع البضاعة)","Sign the delivery note after checking the quantity.","وقّع سند التسليم بعد ما تتأكد من الكمية."],
+["المشتريات والمخازن","GRN (Goods received note)","جي آر إن","سند استلام بضاعة (يصدره المخزن)","The store keeper will issue the GRN.","أمين المخزن بيصدر سند الاستلام."],
+["المشتريات والمخازن","Invoice","إنفويس","فاتورة","The invoice is pending approval.","الفاتورة تنتظر الاعتماد."],
+["المشتريات والمخازن","Stock / Inventory","ستوك / إنفنتوري","المخزون / جرد المخزون","We have low stock of cement.","مخزون الإسمنت قليل."],
+["المشتريات والمخازن","Store keeper","ستور كيبر","أمين المخزن","Ask the store keeper for the cables.","اطلب الكيبلات من أمين المخزن."],
+["المشتريات والمخازن","Material issue / Return","ماتيريال إشو / ريتيرن","صرف مواد من المخزن / إرجاع مواد للمخزن","Record every material issue in the system.","سجّل كل صرف مواد في النظام."],
+["المشتريات والمخازن","Reorder level","ري أوردر ليفل","حد إعادة الطلب","Order more when stock reaches the reorder level.","اطلب أكثر لما يوصل المخزون لحد إعادة الطلب."],
+["المشتريات والمخازن","Technical / Commercial evaluation","تكنيكال / كومرشال إيفاليويشن","التقييم الفني / التقييم المالي للعروض","The technical evaluation is done; now the commercial.","خلص التقييم الفني، باقي المالي."],
+["المشتريات والمخازن","Payment terms","بيمنت تيرمز","شروط الدفع","Payment terms are 30 days after delivery.","شروط الدفع بعد 30 يوم من التوريد."],
+["المشتريات والمخازن","Budget / Cost","بجت / كوست","الميزانية / التكلفة","This purchase is over budget.","هالشراء فوق الميزانية."]
+];
+const LAST=T.reduce((m,x)=>(x[6]||D0)>m?(x[6]||D0):m,"");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ً-ْ]/g,"");
+let cat="الكل";
+const chips=document.getElementById("chips"),list=document.getElementById("list"),meta=document.getElementById("meta"),q=document.getElementById("q");
+const ALL=["الكل","جديد",...CATS];
+function drawChips(){chips.innerHTML=ALL.map(c=>`<button aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
+function draw(){
+  const s=norm(q.value.trim());
+  const rows=T.filter(x=>(cat==="الكل"||(cat==="جديد"?(x[6]||D0)===LAST:x[0]===cat))&&(!s||norm(x.slice(1,6).join(" ")).includes(s)));
+  meta.textContent=`${rows.length} مصطلح${cat!=="الكل"?" في «"+cat+"»":""} · مجموع القاموس ${T.length}`;
+  list.innerHTML=rows.length?rows.map((x,i)=>`<article class="t"><div class="top"><div><div class="en">${esc(x[1])}${(x[6]||D0)===LAST&&LAST!==D0?'<span class="new">جديد</span>':""}</div><div class="say">${esc(x[2])}</div><div class="ar">${esc(x[3])}</div></div><button class="sp" data-say="${esc(x[1].replace(/\(.*?\)/g,""))}" aria-label="اسمع النطق"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
+  <div class="ex"><div class="e">${esc(x[4])}</div><div class="a">${esc(x[5])}</div></div>${cat==="الكل"||cat==="جديد"?`<span class="cat">${esc(x[0])}</span>`:""}</article>`).join(""):'<p class="empty">ما لقيت شي. اكتب الكلمة بطريقة ثانية، أو اسألني عنها وأضيفها.</p>';
+}
+chips.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;drawChips();draw()});
+q.addEventListener("input",draw);
+list.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang="en-GB";u.rate=0.9;const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^en[-_]GB/i.test(x.lang)&&/female|daniel|serena|kate|google uk/i.test(x.name))||vs.find(x=>/^en[-_]GB/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}});
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(x){}
+drawChips();draw();
+}
+</script>
+</body>
+</html>
