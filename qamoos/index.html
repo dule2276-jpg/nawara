@@ -230,12 +230,13 @@ function draw(){
   const s=norm(q.value.trim());
   const rows=T.filter(x=>(cat==="الكل"||(cat==="جديد"?(x[6]||D0)===LAST:x[0]===cat))&&(!s||norm(x.slice(1,6).join(" ")).includes(s)));
   meta.textContent=`${rows.length} مصطلح${cat!=="الكل"?" في «"+cat+"»":""} · مجموع القاموس ${T.length}`;
-  list.innerHTML=rows.length?rows.map((x,i)=>`<article class="t"><div class="top"><div><div class="en">${esc(x[1])}${(x[6]||D0)===LAST&&LAST!==D0?'<span class="new">جديد</span>':""}</div><div class="say">${esc(x[2])}</div><div class="ar">${esc(x[3])}</div></div><button class="sp" data-say="${esc(x[1].replace(/\(.*?\)/g,""))}" aria-label="اسمع النطق"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
+  list.innerHTML=rows.length?rows.map((x,i)=>`<article class="t"><div class="top"><div><div class="en">${esc(x[1])}${(x[6]||D0)===LAST&&LAST!==D0?'<span class="new">جديد</span>':""}</div><div class="say">${esc(x[2])}</div><div class="ar">${esc(x[3])}</div></div><button class="sp" data-i="${T.indexOf(x)}" data-say="${esc(x[1].replace(/\(.*?\)/g,""))}" aria-label="اسمع النطق"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
   <div class="ex"><div class="e">${esc(x[4])}</div><div class="a">${esc(x[5])}</div></div>${cat==="الكل"||cat==="جديد"?`<span class="cat">${esc(x[0])}</span>`:""}</article>`).join(""):'<p class="empty">ما لقيت شي. اكتب الكلمة بطريقة ثانية، أو اسألني عنها وأضيفها.</p>';
 }
 chips.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;drawChips();draw()});
 q.addEventListener("input",draw);
-list.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;try{const u=new SpeechSynthesisUtterance(b.dataset.say);u.lang="en-GB";u.rate=0.9;const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^en[-_]GB/i.test(x.lang)&&/female|daniel|serena|kate|google uk/i.test(x.name))||vs.find(x=>/^en[-_]GB/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}});
+let AU=null;function tts(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=0.9;const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^en[-_]GB/i.test(x.lang)&&/female|daniel|serena|kate|google uk/i.test(x.name))||vs.find(x=>/^en[-_]GB/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}}
+list.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;if(AU){AU.pause();AU=null}const a=new Audio("audio/"+b.dataset.i+".mp3");AU=a;a.play().catch(()=>tts(b.dataset.say));a.onerror=()=>tts(b.dataset.say)});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(x){}
 drawChips();draw();
 }
