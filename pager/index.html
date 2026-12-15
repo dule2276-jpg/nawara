@@ -37,7 +37,7 @@ main section{padding:20px 16px 32px}
 #num{display:block;width:100%;height:60px;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);font-size:30px;font-weight:800;text-align:center}
 #new button{height:60px;flex:2 1 170px;font-size:18px}
 #qr{margin-top:16px;background:#335E4B;color:var(--c);border-radius:0;padding:18px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-#qrimg{background:#fff;border-radius:0;padding:14px;width:210px;height:210px}#qrimg svg{width:100%;height:100%;display:block}
+#qrimg{background:#fff;border-radius:0;padding:14px;width:250px;height:250px}#qrimg svg{width:100%;height:100%;display:block}
 #qr div+div{flex:1 1 180px}#qr b{font-size:44px;line-height:1.1;display:block}
 #qr button{margin-top:10px;background:var(--c);color:var(--k)}
 #cash h2{font-size:18px;margin:26px 0 10px}
@@ -59,6 +59,7 @@ main section{padding:20px 16px 32px}
 <h2>الطلبات الحالية</h2>
 <div id="list"><p class="empty">لحظة، نحمّل الطلبات…</p></div>
 <p id="st" role="status"></p>
+<p style="font-size:12px;color:var(--mute);margin-top:8px">الإصدار: واتساب ٢</p>
 </section>
 <style>
 #cust{overflow:hidden;position:relative;color:var(--c);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;align-items:center;min-height:540px;padding-top:112px;padding-bottom:84px;background:#335E4B}
@@ -123,7 +124,7 @@ const arm=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();a
 const wa=()=>{const el=$('wa');if(isCust)return;el.innerHTML=cafe?`<div class="on">النداء على واتساب الكوفي: <b dir="ltr">+${esc(cafe)}</b><button type="button" id="wach">تغيير</button></div>`:`<form id="waf"><label for="wan">رقم واتساب الكوفي (مرة وحدة بس)<input id="wan" inputmode="tel" placeholder="05xxxxxxxx" autocomplete="off"></label><button class="main">احفظ</button></form>`;
   $('wach')&&($('wach').onclick=()=>{cafe='';wa()});
   $('waf')&&($('waf').onsubmit=e=>{e.preventDefault();let v=$('wan').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'');if(v.startsWith('05'))v='966'+v.slice(1);else if(v.startsWith('5')&&v.length===9)v='966'+v;if(!/^\d{10,15}$/.test(v))return say('اكتب رقم واتساب صحيح، مثل 05xxxxxxxx.');cafe=v;try{localStorage.setItem('cafeWa',v)}catch{}say('');wa()})};
-const hi=n=>'مرحبا صُبح ☀️ طلبي رقم '+n+'، نبهوني إذا جهز.';
+const hi=n=>'طلبي رقم '+n+' - صبح';
 const READY=[
  ['طلعت شمسك!','طلبك جاهز وحار، ينتظرك على الكاونتر.'],
  ['صُبحك جاهز!','قهوتك على الكاونتر، تعال خذها وهي في أحلى حالاتها.'],
@@ -153,7 +154,7 @@ function render(){
   if(o?.status!=='ready')quiet()
 }
 $('num').oninput=e=>{e.target.value=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');e.target.dataset.t=1};
-const showQr=o=>{qid=o.id;$('qn').textContent=o.n;const q=qrcode(0,'M');q.addData('https://wa.me/'+cafe+'?text='+encodeURIComponent(hi(o.n)));q.make();$('qrimg').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});render()};
+const showQr=o=>{qid=o.id;$('qn').textContent=o.n;const q=qrcode(0,'L');q.addData('https://wa.me/'+cafe+'?text='+encodeURIComponent(hi(o.n)));q.make();$('qrimg').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});render()};
 $('new').onsubmit=e=>{e.preventDefault();const n=$('num').value;if(!cafe)return say('اكتب رقم واتساب الكوفي أول.');if(!+n)return say('اكتب رقم الفاتورة أول.');
   if(today().some(o=>o.n===n&&o.status!=='done'))return say('الطلب رقم '+n+' موجود وما تسلّم.');
   say('');delete $('num').dataset.t;$('num').blur();
