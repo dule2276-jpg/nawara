@@ -55,11 +55,11 @@ main section{padding:20px 16px 32px}
 <form id="new"><label for="num">رقم الفاتورة<input id="num" inputmode="numeric" maxlength="5" autocomplete="off"></label><button class="main">أضف الطلب</button></form>
 <div id="tones" hidden><span>نغمة التنبيه</span><div id="tl"></div></div>
 <div id="wa"></div>
-<div id="qr" hidden><div id="qrimg"></div><div>العميل يمسح الكود ويرسل الرسالة على واتساب<b id="qn"></b><button id="qx">إخفاء</button></div></div>
+<div id="qr" hidden><div id="qrimg"></div><div>العميل يمسح الكود ويرسل الرسالة على واتساب<b id="qn"></b><a id="qa" target="_blank" style="display:block;margin:8px 0;color:inherit;font-size:14px">جرّب الرابط من هنا</a><button id="qx">إخفاء</button></div></div>
 <h2>الطلبات الحالية</h2>
 <div id="list"><p class="empty">لحظة، نحمّل الطلبات…</p></div>
 <p id="st" role="status"></p>
-<p style="font-size:12px;color:var(--mute);margin-top:8px">الإصدار: واتساب ٢</p>
+<p style="font-size:12px;color:var(--mute);margin-top:8px">الإصدار: واتساب ٣</p>
 </section>
 <style>
 #cust{overflow:hidden;position:relative;color:var(--c);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;align-items:center;min-height:540px;padding-top:112px;padding-bottom:84px;background:#335E4B}
@@ -154,7 +154,7 @@ function render(){
   if(o?.status!=='ready')quiet()
 }
 $('num').oninput=e=>{e.target.value=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');e.target.dataset.t=1};
-const showQr=o=>{qid=o.id;$('qn').textContent=o.n;const q=qrcode(0,'L');q.addData('https://wa.me/'+cafe+'?text='+encodeURIComponent(hi(o.n)));q.make();$('qrimg').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});render()};
+const showQr=o=>{qid=o.id;$('qa').href='https://wa.me/'+cafe+'?text='+encodeURIComponent(hi(o.n));$('qn').textContent=o.n;const q=qrcode(0,'L');q.addData('https://wa.me/'+cafe+'?text='+encodeURIComponent(hi(o.n)));q.make();$('qrimg').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});render()};
 $('new').onsubmit=e=>{e.preventDefault();const n=$('num').value;if(!cafe)return say('اكتب رقم واتساب الكوفي أول.');if(!+n)return say('اكتب رقم الفاتورة أول.');
   if(today().some(o=>o.n===n&&o.status!=='done'))return say('الطلب رقم '+n+' موجود وما تسلّم.');
   say('');delete $('num').dataset.t;$('num').blur();
