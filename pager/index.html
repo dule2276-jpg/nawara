@@ -59,7 +59,7 @@ main section{padding:20px 16px 32px}
 <h2>الطلبات الحالية</h2>
 <div id="list"><p class="empty">لحظة، نحمّل الطلبات…</p></div>
 <p id="st" role="status"></p>
-<p style="font-size:12px;color:var(--mute);margin-top:8px">الإصدار: واتساب ٣</p>
+<p style="font-size:12px;color:var(--mute);margin-top:8px">الإصدار: واتساب ٤</p>
 </section>
 <style>
 #cust{overflow:hidden;position:relative;color:var(--c);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px;align-items:center;min-height:540px;padding-top:112px;padding-bottom:84px;background:#335E4B}
@@ -130,7 +130,7 @@ const READY=[
  ['صُبحك جاهز!','قهوتك على الكاونتر، تعال خذها وهي في أحلى حالاتها.'],
  ['حيّاك، جاهز!','طلبك وصل الكاونتر، ويستاهل الانتظار.'],
  ['جاهز يا صاحب الذوق!','قهوتك تناديك من الكاونتر.']];
-const readyMsg=o=>{const R=READY[[...o.id].reduce((a,c)=>a+c.charCodeAt(0),0)%READY.length];return '☀️ '+R[0]+'\nطلبك رقم '+o.n+'. '+R[1]+'\n— صُبح'};
+const readyMsg=o=>{const R=READY[[...o.id].reduce((a,c)=>a+c.charCodeAt(0),0)%READY.length];return R[0]+'\nطلبك رقم '+o.n+'. '+R[1]+'\n— صُبح'};
 function render(){
   const t=today(),live=t.filter(o=>o.status!=='done').sort((a,b)=>(b.status==='ready')-(a.status==='ready')||a.at-b.at);
   const mins=x=>{const m=Math.floor((Date.now()-x)/60000);return m<1?'الآن':'من '+m+' د'};
@@ -162,7 +162,7 @@ $('new').onsubmit=e=>{e.preventDefault();const n=$('num').value;if(!cafe)return 
 $('qx').onclick=()=>{qid=null;render()};
 $('list').onclick=e=>{const b=e.target.closest('button'),o=b&&orders.find(x=>x.id===b.dataset.id);if(!o)return;
   const a=b.dataset.a;if(a==='qr')return showQr({...o});
-  if(a==='call')window.open('https://wa.me/?text='+encodeURIComponent(readyMsg(o)),'_blank');
+  if(a==='call'){const m=encodeURIComponent(readyMsg(o)),pc=!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));window.open(pc?'https://web.whatsapp.com/send?text='+m:'https://wa.me/?text='+m,pc?'wa':'_blank')}
   save({...o,...(a==='call'?{status:'ready',calledAt:Date.now()}:a==='done'?{status:'done',doneAt:Date.now()}:{status:'ready'})})};
 $('cust').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=orders.find(x=>x.id===mine);
   ({stop:()=>{quiet();b.hidden=true},test:beep,arm:()=>{arm();beep();send(H[1],{t:'link'}).then(k=>{if(!k){armed=false;render();$('cust').insertAdjacentHTML('beforeend','<p>ما انربط جوالك. تأكد من النت وجرّب مرة ثانية.</p>')}});render()}})[b.dataset.c]()};
