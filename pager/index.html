@@ -41,6 +41,7 @@ main section{padding:20px 16px 32px}
 #qr div+div{flex:1 1 180px}#qr b{font-size:44px;line-height:1.1;display:block}
 #qr button{margin-top:10px;background:var(--c);color:var(--k)}
 #cash h2{font-size:18px;margin:26px 0 10px}
+#tones{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}#tones>span{font-size:14px;color:var(--mute);flex:1 0 100%}#tl{display:flex;flex-wrap:wrap;gap:8px}#tl button{min-height:44px;background:var(--soft)}#tl button[aria-pressed=true]{background:#234536;color:#F3EAD6}
 .o{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--soft);flex-wrap:wrap}
 .o>b{font-size:36px;font-weight:800;min-width:62px;line-height:1}
 .o>span{flex:1 1 90px;font-size:14px;color:var(--mute);line-height:1.5}
@@ -51,6 +52,7 @@ main section{padding:20px 16px 32px}
 </style>
 <section id="cash">
 <form id="new"><label for="num">رقم الفاتورة<input id="num" inputmode="numeric" maxlength="5" autocomplete="off"></label><button class="main">أضف الطلب</button></form>
+<div id="tones"><span>نغمة التنبيه</span><div id="tl"></div></div>
 <div id="qr" hidden><div id="qrimg"></div><div>العميل يمسح الكود<b id="qn"></b><button id="qx">إخفاء</button></div></div>
 <h2>الطلبات الحالية</h2>
 <div id="list"><p class="empty">لحظة، نحمّل الطلبات…</p></div>
@@ -83,7 +85,7 @@ let orders=[],loaded=false,mine=null,armed=false,seen=0,ac=null,timer=null,stopA
 const day=t=>new Date(t).toDateString(),today=()=>orders.filter(o=>day(o.at)===day(Date.now()));
 const say=t=>$('st').textContent=t;
 const B='https://ntfy.sh/',T=id=>'kpgr-'+id;
-const H=/^#o=([a-z0-9]{12,})&n=(\d{1,5})$/.exec(location.hash),isCust=!!H;
+const H=/^#o=([a-z0-9]{12,})&n=(\d{1,5})(?:&s=(\d))?$/.exec(location.hash),isCust=!!H;
 if(isCust){document.body.className='c';$('who').hidden=true;$('tag').hidden=false}$('cash').hidden=isCust;$('cust').hidden=!isCust;
 const send=async(id,m)=>{for(let k=0;k<3;k++){try{const x=await fetch(B+T(id),{method:'POST',body:JSON.stringify({...m,ts:Date.now()})});if(x.ok)return true}catch{}await new Promise(f=>setTimeout(f,700*(k+1)))}return false};
 const keep=()=>{try{localStorage.setItem('orders',JSON.stringify(today()))}catch{}};
@@ -99,15 +101,28 @@ function listen(force){if(isCust)return;const ids=today().filter(o=>o.status==='
   open(ids,(id,m)=>{const o=orders.find(x=>x.id===id);if(m.t==='link'&&o&&!o.linked){o.linked=true;keep();render()}})}
 let lock=null;const awake=async()=>{try{lock=await navigator.wakeLock?.request('screen')}catch{}};
 let ts=0;const follow=()=>open([H[1]],(id,m)=>{if(m.t!=='st'||m.ts<ts)return;ts=m.ts;orders=[{...orders[0],status:m.status,calledAt:m.calledAt}];render()});
-const beep=()=>{
-  try{navigator.vibrate?.([400,150,400])}catch{}
-  if(!ac)return;
-  [0,.22,.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type='triangle';o.frequency.value=[880,1109,1319][i];g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.21)});
-};
+// النغمات مولّدة بالكامل في المتصفح
+const TONES=[
+ {name:'شروق',gap:1300,notes:[[0,880,'triangle',.2],[.22,1109,'triangle',.2],[.44,1319,'triangle',.2]]},
+ {name:'فنجال',gap:1600,notes:[[0,784,'sine',.5],[.28,1175,'sine',.7]]},
+ {name:'جرس',gap:1800,notes:[[0,1047,'sine',1.1],[0,2094,'sine',.6],[0,3140,'sine',.3]]},
+ {name:'طقطقة',gap:1400,notes:[[0,660,'sine',.12],[.14,880,'sine',.12],[.28,660,'sine',.12],[.42,990,'sine',.18]]}];
+let tone=0;try{tone=+localStorage.getItem('tone')||0}catch{}
+if(H&&H[3]!==undefined)tone=+H[3];tone=TONES[tone]?tone:0;
+const play=k=>{if(!ac)try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch{return}ac.resume?.();
+  TONES[k].notes.forEach(([d,f,w,len])=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)})};
+const beep=()=>{try{navigator.vibrate?.([400,150,400])}catch{}if(ac)play(tone)};
+const tl=()=>{$('tl').innerHTML=TONES.map((x,i)=>`<button type="button" data-t="${i}" aria-pressed="${i===tone}">${x.name}</button>`).join('')};
+$('tl').onclick=e=>{const b=e.target.closest('button');if(!b)return;tone=+b.dataset.t;try{localStorage.setItem('tone',tone)}catch{}tl();play(tone);if(qid){const o=orders.find(x=>x.id===qid);if(o)showQr(o)}};
 const quiet=()=>{clearInterval(timer);timer=null};
-const ring=()=>{quiet();stopAt=Date.now()+20000;beep();timer=setInterval(()=>Date.now()>stopAt?quiet():beep(),1300)};
+const ring=()=>{quiet();stopAt=Date.now()+20000;beep();timer=setInterval(()=>Date.now()>stopAt?quiet():beep(),TONES[tone].gap)};
 const arm=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}armed=true;awake()};
 
+const READY=[
+ ['طلعت شمسك!','طلبك جاهز وحار، ينتظرك على الكاونتر.'],
+ ['صُبحك جاهز!','قهوتك على الكاونتر، تعال خذها وهي في أحلى حالاتها.'],
+ ['حيّاك، جاهز!','طلبك وصل الكاونتر، ويستاهل الانتظار.'],
+ ['جاهز يا صاحب الذوق!','قهوتك تناديك من الكاونتر.']];
 function render(){
   const t=today(),live=t.filter(o=>o.status!=='done').sort((a,b)=>(b.status==='ready')-(a.status==='ready')||a.at-b.at);
   const mins=x=>{const m=Math.floor((Date.now()-x)/60000);return m<1?'الآن':'من '+m+' د'};
@@ -123,7 +138,7 @@ function render(){
   if(!isCust)return;
   if(!o)m='';
   else if(o.status==='done')m=`<h2>بالعافية عليك</h2><p>نورت صُبح، ونشوفك على خير.</p><p>تم استلام الطلب رقم ${esc(o.n)}.</p>`;
-  else if(o.status==='ready')m=`<h2>صُبحك جاهز!</h2><div class="disc">${esc(o.n)}</div><p>قهوتك تنتظرك على الكاونتر.</p><button class="main" data-c="stop">وصلني، وقّف الرنين</button>`;
+  else if(o.status==='ready'){const R=READY[[...o.id].reduce((a,c)=>a+c.charCodeAt(0),0)%READY.length];m=`<h2>${R[0]}</h2><div class="disc">${esc(o.n)}</div><p>${R[1]}</p><button class="main" data-c="stop">جايك، وقّف الرنين</button>`}
   else if(!armed)m=`<h2>طلبك رقم</h2><div class="disc">${esc(o.n)}</div><p style="margin-top:16px">اضغط الزر عشان يرن جوالك أول ما يجهز.</p><button class="main" data-c="arm">فعّل التنبيه</button>`;
   else m=`<h2>قهوتك بالطريق</h2><div class="disc">${esc(o.n)}</div><p style="margin-top:16px">خذ راحتك، بنناديك أول ما تجهز.<br>خل هذي الصفحة مفتوحة.</p><button data-c="test">جرّب الصوت</button>`;
   if(m!==custHtml)c.innerHTML=custHtml=m;
@@ -131,7 +146,7 @@ function render(){
   if(o?.status!=='ready')quiet()
 }
 $('num').oninput=e=>{e.target.value=e.target.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');e.target.dataset.t=1};
-const showQr=o=>{qid=o.id;$('qn').textContent=o.n;const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#o='+o.id+'&n='+o.n);q.make();$('qrimg').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});render()};
+const showQr=o=>{qid=o.id;$('qn').textContent=o.n;const q=qrcode(0,'M');q.addData(location.href.split('#')[0]+'#o='+o.id+'&n='+o.n+'&s='+tone);q.make();$('qrimg').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});render()};
 $('new').onsubmit=e=>{e.preventDefault();const n=$('num').value;if(!+n)return say('اكتب رقم الفاتورة أول.');
   if(today().some(o=>o.n===n&&o.status!=='done'))return say('الطلب رقم '+n+' موجود وما تسلّم.');
   say('');delete $('num').dataset.t;$('num').blur();
@@ -146,7 +161,7 @@ loaded=true;addEventListener('hashchange',()=>location.reload());
 if(isCust){mine=H[1];orders=[{id:H[1],n:H[2],status:'wait',linked:false,at:Date.now(),calledAt:0,doneAt:0}];follow();document.title='صُبح، طلب رقم '+H[2]}
 else{try{orders=JSON.parse(localStorage.getItem('orders'))||[]}catch{}listen()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(isCust){follow();if(armed)awake()}else listen(true)});
-setInterval(render,15000);
+setInterval(render,15000);if(!isCust)tl();
 render();
 }
 </script>
